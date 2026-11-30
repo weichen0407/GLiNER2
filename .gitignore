@@ -112,3 +112,6 @@ test_api_client.py
 !/scripts/check_public_surface.py
 !/scripts/surface_snapshot.py
 !/scripts/preflight_gold_capacity.py
+!/scripts/build_orchestration_pilot.py
+!/scripts/orchestration_pilot_language.py
+!/scripts/orchestration_pilot_profiles.py
