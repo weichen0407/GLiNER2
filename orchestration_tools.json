@@ -1,0 +1,17 @@
+[
+  {"id": "research", "description": "Search public web sources for engineering news, product releases, public specifications, and engineering case studies."},
+  {"id": "project_lookup", "description": "Retrieve internal project documents, requirements, design notes, and test records."},
+  {"id": "analyze", "description": "Break down an engineering problem, compare supplied options, or synthesize evidence into a recommendation."},
+  {"id": "review", "description": "Check an existing technical analysis or draft for errors, gaps, and unsupported claims."},
+  {"id": "report", "description": "Create or substantively update a technical brief, report, or decision memo."},
+  {"id": "literature_search", "description": "Find or retrieve academic papers, reviews, and published experimental results, including specific papers and their citations."},
+  {"id": "patent_search", "description": "Find or retrieve patents, including specific claims, citations, patent families, and recorded status."},
+  {"id": "standards_lookup", "description": "Find engineering standards, editions, clauses, and specified test methods."},
+  {"id": "material_search", "description": "Find material candidates or property data under specified performance and operating conditions."},
+  {"id": "company_intel", "description": "Profile a named organization's products, technical capabilities, or R&D activity."},
+  {"id": "technology_landscape", "description": "Map a technology field across organizations, technical branches, regions, or time periods."},
+  {"id": "prior_art_check", "description": "Compare a proposed invention's features against earlier disclosures and identify potential novelty gaps."},
+  {"id": "concept_generate", "description": "Propose new engineering concepts or alternative design mechanisms."},
+  {"id": "feasibility_assess", "description": "Assess whether a proposed design meets engineering constraints and identify what still needs validation."},
+  {"id": "cost_optimize", "description": "Propose cost reductions against a product or BOM baseline while preserving required functions."}
+]
