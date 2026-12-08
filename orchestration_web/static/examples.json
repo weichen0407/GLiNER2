@@ -1,0 +1,58 @@
+[
+  {
+    "id": "filter-prior-art",
+    "title": "Find patents and check prior art",
+    "tags": ["Patents", "2 steps"],
+    "query": "First, list published patents on quarter-turn locking collars for filter cartridges and retrieve the relevant independent claims. Then check whether any earlier disclosure shows a keyed collar that opens a bypass valve only after the cartridge is fully seated.",
+    "history": []
+  },
+  {
+    "id": "history",
+    "title": "Compare compressor mounts",
+    "tags": ["With history", "2 steps"],
+    "query": "We already pulled the internal noise test results for the two compressor mounts. Compare both options against the 45 dBA operating limit and recommend one for the next prototype. Then write a one-page decision memo for the design review.",
+    "history": ["project_lookup"]
+  },
+  {
+    "id": "coolant-seal",
+    "title": "Select a coolant manifold seal",
+    "tags": ["Materials", "3 steps"],
+    "query": "For a coolant manifold redesign, first find the current internal gasket specification and leak-test results. Then shortlist alternative seal materials with published compression-set data at 120 °C and documented compatibility with propylene glycol. Compare the candidates against the current gasket and recommend one to prototype.",
+    "history": []
+  },
+  {
+    "id": "tool-free-latch",
+    "title": "Design and screen tool-free latches",
+    "tags": ["Concept design", "3 steps"],
+    "query": "First, find public engineering case studies on replacing screws with clips in serviceable enclosures. Next, use those examples to propose three new tool-free latch concepts for our industrial sensor enclosure. Finally, screen the concepts against a 40 N retention requirement at 80 °C.",
+    "history": []
+  },
+  {
+    "id": "gateway-validation",
+    "title": "Plan outdoor gateway validation",
+    "tags": ["Validation", "4 steps"],
+    "query": "For our outdoor gateway housing redesign, first pull the existing internal gasket drawing and leak-test results. Then find peer-reviewed papers with measured gasket compression-set data, identify the relevant water-ingress standard, and write a one-page validation plan based on those three sources.",
+    "history": []
+  },
+  {
+    "id": "standard",
+    "title": "Find the IPX5 test clause",
+    "tags": ["Standards"],
+    "query": "Find the clause in IEC 60529 that specifies the IPX5 water-jet test for a wall-mounted sensor enclosure.",
+    "history": []
+  },
+  {
+    "id": "pump-cost",
+    "title": "Cut pump module cost by 15%",
+    "tags": ["Cost reduction"],
+    "query": "Using the pump module BOM, propose BOM savings that reduce build cost by 15% while keeping the 200 N bracket load rating and the existing mounting pattern.",
+    "history": []
+  },
+  {
+    "id": "translation",
+    "title": "Translate a test report heading",
+    "tags": ["General task"],
+    "query": "Translate the test report heading 'Pump seal leakage after thermal cycling' into French. Return just the translated heading.",
+    "history": []
+  }
+]

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用本地 GLiNER2.5-Decide 测试需求分流、工具编排和转移分数。">
+  <title>编排工作台 · GLiNER2.5-Decide</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/compare.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand">GLiNER<span class="brand-version">2.5</span></span>
+      <span class="topbar-divider"></span>
+      <span class="topbar-label">Decide</span>
+      <span class="local"><span class="local-icon" aria-hidden="true"></span>模型推理</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1>编排工作台</h1>
+        <p>输入需求，查看研发分流、工具路线和每一步的转移分数。</p>
+      </div>
+      <div class="model-controls" role="group" aria-label="模型管理">
+        <div id="model-state" class="model-state" data-state="connecting" role="status">
+          <span class="status-dot" aria-hidden="true"></span><span id="model-state-text">连接本地服务</span>
+        </div>
+        <button id="load-model" class="model-button" type="button" disabled>加载模型</button>
+        <button id="unload-model" class="model-button" type="button" disabled>卸载模型</button>
+      </div>
+    </div>
+
+    <dl class="metrics" aria-label="推理指标">
+      <div>
+        <dt><span class="metric-icon">◷</span> 模型加载</dt>
+        <dd id="load-time">—</dd>
+        <dd class="metric-note" id="load-detail">等待本地服务</dd>
+      </div>
+      <div>
+        <dt><span class="metric-icon">↯</span> 单次推理</dt>
+        <dd id="inference-time">—</dd>
+        <dd class="metric-note" id="inference-detail">分词、编码和解码的耗时</dd>
+      </div>
+      <div>
+        <dt><span class="metric-icon">≡</span> 模型输入</dt>
+        <dd id="input-tokens">—</dd>
+        <dd class="metric-note">包含需求、工具历史和候选说明</dd>
+      </div>
+    </dl>
+    <p id="load-error" class="error-banner" role="alert" hidden></p>
+
+    <div class="workspace">
+      <div class="main-column">
+        <section class="card request-card" aria-labelledby="request-title">
+          <div class="card-heading">
+            <h2 id="request-title">用户需求</h2>
+            <div class="heading-actions">
+              <button class="model-button" id="compare-toggle" type="button" aria-pressed="false"
+                aria-controls="eureka-pane" disabled>对比 Eureka</button>
+              <button class="text-button" id="clear-input" type="button">清空</button>
+            </div>
+          </div>
+          <form id="run-form">
+            <textarea id="query" aria-labelledby="request-title" spellcheck="false" required
+              placeholder="输入需求，或从案例库选择一条…"></textarea>
+            <div class="input-toolbar">
+              <details id="history-options">
+                <summary>工具历史<span id="history-count"></span></summary>
+                <div class="history-field">
+                  <label for="history">已调用工具 ID</label>
+                  <input id="history" type="text" spellcheck="false" autocomplete="off"
+                    placeholder="例如 project_lookup, review" aria-describedby="history-help">
+                  <p id="history-help">按调用顺序填写，用逗号或空格分隔。</p>
+                </div>
+              </details>
+              <div class="run-controls">
+                <span id="char-count" class="char-count">0 字符</span>
+                <button id="run-button" class="primary-button" type="submit" disabled>
+                  <span class="play-icon" aria-hidden="true"></span><span id="run-label">运行推理</span>
+                </button>
+              </div>
+            </div>
+            <p id="compare-history-note" class="compare-note" hidden>工具历史用于 GLiNER2.5。Eureka 以当前需求文本创建新会话。</p>
+            <p id="run-error" class="field-error" role="alert" hidden></p>
+          </form>
+        </section>
+
+        <section class="results" aria-labelledby="results-title">
+          <div class="results-heading">
+            <h2 id="results-title">推理结果</h2>
+            <span id="result-context" role="status"></span>
+          </div>
+          <div class="result-panes" id="result-panes">
+          <div class="gliner-pane">
+            <h3 class="pane-heading" id="gliner-pane-title" hidden>GLiNER2.5 <span>预测路线</span></h3>
+          <div class="output-grid">
+            <section class="card matrix-card" aria-labelledby="matrix-title">
+              <div class="output-heading">
+                <h3 id="matrix-title">转移矩阵</h3>
+                <span class="dimension">16 × 16</span>
+              </div>
+              <div class="matrix-empty" id="matrix-empty">
+                <div class="matrix-mark" aria-hidden="true"></div>
+                <p>运行后显示各工具之间的转移分数</p>
+              </div>
+              <div id="matrix-content" hidden>
+                <div class="matrix-legend">
+                  <span class="legend-scale"><span>低</span><i aria-hidden="true"></i><span>高</span></span>
+                  <span><i class="legend-max" aria-hidden="true"></i>全局最高</span>
+                  <span><i class="legend-route" aria-hidden="true"></i>解码路径</span>
+                </div>
+                <p class="matrix-details" id="matrix-details"></p>
+                <div class="matrix-scroll" tabindex="0" aria-label="转移分数表格，可横向滚动">
+                  <table id="matrix-table" aria-label="原始转移分数，行为当前工具，列为下一步"></table>
+                </div>
+                <p class="matrix-footnote">行是当前节点，列是下一步。颜色映射原始分数。</p>
+              </div>
+            </section>
+
+            <section class="card route-card" aria-labelledby="route-title">
+              <div class="output-heading">
+                <h3 id="route-title">Orchestration</h3>
+                <span class="branch-badge" id="branch-badge" hidden></span>
+              </div>
+              <div class="route-empty" id="route-empty">
+                <div class="empty-path" aria-hidden="true"><i></i><i></i><i></i></div>
+                <p>等待生成工具路线</p>
+              </div>
+              <div id="route-content" hidden>
+                <ol id="route-steps" class="flow" aria-label="编排流程图"></ol>
+                <div class="json-heading">
+                  <h4>结果 JSON</h4>
+                  <button class="text-button" id="copy-result" type="button">复制</button>
+                </div>
+                <pre id="result-json" tabindex="0"></pre>
+              </div>
+            </section>
+          </div>
+          </div>
+          <section class="card eureka-pane" id="eureka-pane" aria-labelledby="eureka-title" hidden>
+            <div class="output-heading">
+              <h3 id="eureka-title">Eureka <span>实际执行</span></h3>
+              <button id="eureka-stop" class="model-button stop-button" type="button" disabled>停止生成</button>
+            </div>
+            <dl class="eureka-meta">
+              <div><dt>会话</dt><dd id="eureka-session" class="session-id">—</dd></div>
+              <div><dt>用时</dt><dd id="eureka-elapsed">—</dd></div>
+            </dl>
+            <p id="eureka-status" class="eureka-status" role="status">等待运行对比</p>
+            <p id="eureka-error" class="field-error" role="alert" hidden></p>
+            <ol id="eureka-events" class="eureka-events" aria-label="Eureka 执行事件"></ol>
+            <div id="eureka-answer-panel" class="eureka-answer" hidden>
+              <h4>Eureka 回复</h4>
+              <p id="eureka-answer"></p>
+            </div>
+          </section>
+          </div>
+        </section>
+      </div>
+
+      <aside class="card examples" aria-labelledby="examples-title">
+        <div class="card-heading">
+          <h2 id="examples-title">案例库</h2>
+          <span id="example-total" class="dimension"></span>
+        </div>
+        <p class="aside-note">点击填入，可继续编辑。</p>
+        <div id="example-list" class="example-list"></div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
