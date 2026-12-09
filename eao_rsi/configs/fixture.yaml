@@ -1,0 +1,8 @@
+mode: fixture
+fixture:
+  input:
+    query: Fetch internal notes if we haven't done that this session, then check public product pages.
+    history: [project_lookup, patent_search]
+  response:
+    is_rd: true
+    plan: [research]
