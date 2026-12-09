@@ -31,6 +31,7 @@ class Fixture(Contract):
 class RunConfig(Contract):
     mode: Literal['fixture']
     fixture: Fixture
+    registry: str | None = None
 
 
 class ArtifactRef(Contract):

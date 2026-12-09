@@ -12,6 +12,8 @@ from langsmith import tracing_context
 from pydantic import ValidationError
 
 from .graph import build_graph
+from .registry import Registry
+from .registry_fixture import smoke
 from .schemas import AuditDecision, AuditGate, RunConfig
 from .store import RunError, RunStore
 
@@ -118,6 +120,14 @@ def resume_run(store, graph, thread, snapshot, gate, decision):
 
 
 def execute(args):
+    if args.command == 'registry':
+        registry = Registry.load(args.config, args.reference_root)
+        if args.registry_command == 'validate':
+            return registry.describe()
+        if args.registry_command == 'smoke':
+            return smoke(registry)
+        return registry.call_tool(args.agent_id, args.tool_id, json.loads(args.input))
+
     run_id = args.run_id or uuid4().hex
     store = RunStore(args.runs_dir, run_id)
     if args.command == 'run':
@@ -150,6 +160,16 @@ def main():
     parser = argparse.ArgumentParser(description='EAO RSI offline workflow skeleton')
     parser.add_argument('--runs-dir', type=Path, default=Path('runs/eao_rsi'))
     commands = parser.add_subparsers(dest='command', required=True)
+    registry = commands.add_parser('registry', help='validate and exercise the offline registry')
+    registry_commands = registry.add_subparsers(dest='registry_command', required=True)
+    for name in ('validate', 'smoke', 'call-tool'):
+        registry_command = registry_commands.add_parser(name)
+        registry_command.add_argument('--config', type=Path, required=True)
+        registry_command.add_argument('--reference-root', type=Path, default=Path.cwd())
+        if name == 'call-tool':
+            registry_command.add_argument('--agent-id', required=True)
+            registry_command.add_argument('--tool-id', required=True)
+            registry_command.add_argument('--input', required=True, help='JSON payload')
     run = commands.add_parser('run', help='start a fixture run')
     run.add_argument('--run-id')
     run.add_argument('--config', type=Path, required=True)

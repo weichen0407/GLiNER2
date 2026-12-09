@@ -1,0 +1,161 @@
+schema_version: 1
+references:
+  - {id: dataset_rules, path: orchestration_dataset_rules.md}
+  - {id: pilot_design, path: orchestration_pilot_design.md}
+  - {id: tool_catalog, path: orchestration_tools.json}
+  - {id: pilot_audit, path: orchestration_pilot_v1/audit.json}
+
+prompts:
+  - {id: teacher.coverage.v1, role: planner}
+  - {id: author.generate.v1, role: author}
+  - {id: teacher.blind-judge.v1, role: judge}
+  - {id: teacher.challenge.v1, role: challenger}
+  - {id: teacher.attribute.v1, role: analyst}
+  - {id: teacher.repair.v1, role: repair}
+  - {id: teacher.review.v1, role: reviewer}
+
+agents:
+  - id: teacher-planner
+    role: planner
+    provider: fixture
+    model_id: teacher-fixture
+    prompt_id: teacher.coverage.v1
+    input_schema: AgentFixtureInput
+    output_schema: CoverageFixture
+    allowed_tools: [load_rules, load_catalog, check_split]
+    skills: [coverage-planning]
+    timeout_seconds: 30
+    max_attempts: 2
+    budget: {max_calls: 1, max_output_tokens: 1200}
+  - id: author-a
+    role: author
+    provider: fixture
+    model_id: author-alpha-fixture
+    prompt_id: author.generate.v1
+    input_schema: AgentFixtureInput
+    output_schema: CaseWithTarget
+    allowed_tools: [load_rules, load_catalog, validate_case, rebuild_history]
+    skills: [case-authoring]
+    timeout_seconds: 30
+    max_attempts: 2
+    budget: {max_calls: 1, max_output_tokens: 1200}
+  - id: author-b
+    role: author
+    provider: fixture
+    model_id: author-beta-fixture
+    prompt_id: author.generate.v1
+    input_schema: AgentFixtureInput
+    output_schema: CaseWithTarget
+    allowed_tools: [load_rules, load_catalog, validate_case, rebuild_history]
+    skills: [case-authoring]
+    timeout_seconds: 30
+    max_attempts: 2
+    budget: {max_calls: 1, max_output_tokens: 1200}
+  - id: teacher-judge
+    role: judge
+    provider: fixture
+    model_id: teacher-fixture
+    prompt_id: teacher.blind-judge.v1
+    input_schema: AgentFixtureInput
+    output_schema: VerdictFixture
+    allowed_tools: [load_rules, load_catalog, validate_case]
+    skills: [blind-adjudication]
+    timeout_seconds: 30
+    max_attempts: 2
+    budget: {max_calls: 1, max_output_tokens: 1200}
+  - id: teacher-challenger
+    role: challenger
+    provider: fixture
+    model_id: teacher-fixture
+    prompt_id: teacher.challenge.v1
+    input_schema: AgentFixtureInput
+    output_schema: VerdictFixture
+    allowed_tools: [load_rules, load_catalog, validate_case]
+    skills: [blind-adjudication]
+    timeout_seconds: 30
+    max_attempts: 2
+    budget: {max_calls: 1, max_output_tokens: 1200}
+  - id: teacher-analyst
+    role: analyst
+    provider: fixture
+    model_id: teacher-fixture
+    prompt_id: teacher.attribute.v1
+    input_schema: AgentFixtureInput
+    output_schema: AttributionFixture
+    allowed_tools: [load_rules, inspect_eao_trace, score_plan]
+    skills: [error-attribution]
+    timeout_seconds: 30
+    max_attempts: 2
+    budget: {max_calls: 1, max_output_tokens: 1200}
+  - id: teacher-repair
+    role: repair
+    provider: fixture
+    model_id: teacher-fixture
+    prompt_id: teacher.repair.v1
+    input_schema: AgentFixtureInput
+    output_schema: RepairFixture
+    allowed_tools: [load_rules, rebuild_history, validate_case, build_dataset_manifest]
+    skills: [contrast-repair]
+    timeout_seconds: 30
+    max_attempts: 2
+    budget: {max_calls: 1, max_output_tokens: 1200}
+  - id: teacher-reviewer
+    role: reviewer
+    provider: fixture
+    model_id: teacher-fixture
+    prompt_id: teacher.review.v1
+    input_schema: AgentFixtureInput
+    output_schema: ReviewFixture
+    allowed_tools: [load_rules, score_plan, check_split]
+    skills: [regression-review]
+    timeout_seconds: 30
+    max_attempts: 2
+    budget: {max_calls: 1, max_output_tokens: 1200}
+
+skills:
+  - id: coverage-planning
+    version: v1
+    purpose: Define coverage and target behaviors using the existing pilot design.
+    references: [dataset_rules, pilot_design, pilot_audit]
+    required_tools: [load_rules, load_catalog]
+    output_schema: CoverageFixture
+  - id: case-authoring
+    version: v1
+    purpose: Generate labeled scenario groups with ordered visible history.
+    references: [dataset_rules, tool_catalog]
+    required_tools: [load_rules, validate_case, rebuild_history]
+    output_schema: CaseWithTarget
+  - id: blind-adjudication
+    version: v1
+    purpose: Adjudicate the current request using its visible history and the rubric.
+    references: [dataset_rules, tool_catalog]
+    required_tools: [load_rules, load_catalog, validate_case]
+    output_schema: VerdictFixture
+  - id: error-attribution
+    version: v1
+    purpose: Inspect the prediction and classify the observed routing mismatch.
+    references: [dataset_rules, pilot_design]
+    required_tools: [inspect_eao_trace, score_plan]
+    output_schema: AttributionFixture
+  - id: contrast-repair
+    version: v1
+    purpose: Propose a minimal history contrast in the same scenario group.
+    references: [dataset_rules, pilot_design]
+    required_tools: [rebuild_history, validate_case]
+    output_schema: RepairFixture
+  - id: regression-review
+    version: v1
+    purpose: Review the paired predictions against the frozen acceptance criteria.
+    references: [pilot_design, pilot_audit]
+    required_tools: [score_plan, check_split]
+    output_schema: ReviewFixture
+
+tools:
+  - {id: load_rules, version: v1, input_schema: EmptyInput, output_schema: RulesResult, mode: local, evidence: input_output}
+  - {id: load_catalog, version: v1, input_schema: EmptyInput, output_schema: CatalogResult, mode: local, evidence: input_output}
+  - {id: validate_case, version: v1, input_schema: CaseWithTarget, output_schema: CheckResult, mode: local, evidence: input_output}
+  - {id: rebuild_history, version: v1, input_schema: HistoryInput, output_schema: HistoryResult, mode: local, evidence: input_output}
+  - {id: check_split, version: v1, input_schema: SplitInput, output_schema: SplitResult, mode: local, evidence: input_output}
+  - {id: score_plan, version: v1, input_schema: ScoreInput, output_schema: ScoreResult, mode: local, evidence: input_output}
+  - {id: inspect_eao_trace, version: v1, input_schema: AgentFixtureInput, output_schema: FixtureTrace, mode: fixture, evidence: input_output}
+  - {id: build_dataset_manifest, version: v1, input_schema: SplitInput, output_schema: DatasetPreview, mode: local, evidence: input_output}

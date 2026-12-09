@@ -1,4 +1,5 @@
 mode: fixture
+registry: registry.fixture.yaml
 fixture:
   input:
     query: Fetch internal notes if we haven't done that this session, then check public product pages.
