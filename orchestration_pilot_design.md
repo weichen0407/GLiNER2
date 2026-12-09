@@ -1,8 +1,20 @@
 # 研发编排 · 英文多轮小试设计
 
-按 [15 项工具清单](orchestration_tools.json) 生成。[训练集](orchestration_pilot_v1/train.jsonl)有 **2,000 条**，[验证集](orchestration_pilot_v1/validation.jsonl)有 **500 条**。两份 JSONL 都保留完整历史；[审计报告](orchestration_pilot_v1/audit.json)记录配额、检查项及文件哈希。没有启动训练。每个系列围绕一个独立的虚构项目或研发问题，包含首问和追问；同一项目换个名字或改写一遍不算新系列。
+按 [15 项工具清单](orchestration_tools.json) 生成。[训练集](orchestration_pilot_v1/train.jsonl)有 **2,000 条**，[验证集](orchestration_pilot_v1/validation.jsonl)有 **500 条**。两份 JSONL 都保留完整历史；[审计报告](orchestration_pilot_v1/audit.json)记录配额、检查项及文件哈希。每个系列围绕一个独立的虚构项目或研发问题，包含首问和追问；同一项目换个名字或改写一遍不算新系列。
 
 数据由虚构设备、故障、设计备选和不同使用条件组合，再由规则确定工具路线，最后渲染为英文。它是合成小试语料，不代表真实用户流量。从仓库根目录运行 `python scripts/build_orchestration_pilot.py --check`，可复核审计并逐字节比对两份成品；去掉 `--check` 可按固定种子重建。
+
+## 训练和逐步推理
+
+从仓库根目录启动训练脚本。
+
+```sh
+.venv/bin/python -m scripts.train_orchestration_pilot
+```
+
+脚本读取审计过的训练集和验证集，冻结编码器，只训练两个头，然后输出验证指标并保存 `runs/orchestration-pilot-v1/heads.pt`。可用 `--help` 查看参数，用 `--output` 保存到其他位置。
+
+[逐步推理 Notebook](agent_orchestration_pilot_train.ipynb) 加载已有权重，依次展示输入、编码向量、分流分数、工具转移矩阵和最终路线。
 
 ## 同分布原则
 

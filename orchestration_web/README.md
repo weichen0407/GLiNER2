@@ -10,10 +10,10 @@
 
 页面顶部的「卸载模型」会释放模型权重并清理 MPS 缓存。服务继续运行，页面保留输入和上次结果。点「加载模型」可恢复推理。
 
-需要在启动时自动加载模型时，传入 `--auto-load`。默认优先使用 MPS，CPU 可通过 `--device cpu` 指定。文件路径默认沿用训练 notebook，可用 `--model-dir`、`--heads` 指定其他兼容权重。
+需要在启动时自动加载模型时，传入 `--auto-load`。默认优先使用 MPS，CPU 可通过 `--device cpu` 指定。文件路径默认沿用训练脚本，可用 `--model-dir`、`--heads` 指定其他兼容权重。
 
 - 基础模型目录是 `~/models/GLiNER2.5-Decide`。
-- 编排头是 `runs/orchestration-pilot-v1/heads.pt`，由 `agent_orchestration_pilot_train.ipynb` 第 4b 节保存。
+- 编排头是 `runs/orchestration-pilot-v1/heads.pt`，从仓库根目录运行 `.venv/bin/python -m scripts.train_orchestration_pilot` 可训练并保存权重。
 - 模型加载耗时包含初始化环境、读取权重和模型就绪。推理耗时包含分词、编码、打分和解码。
 - 转移矩阵显示路线头的原始分数。黄色标记全局最高分，紫色轮廓标记实际解码路径。通用请求会保留矩阵供检查，并返回空 `plan`。
 - 本地页面支持最多 2,048 个模型输入 token，包含工具历史和候选说明。过长时页面会提示缩短文本。

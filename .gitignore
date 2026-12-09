@@ -115,3 +115,5 @@ test_api_client.py
 !/scripts/build_orchestration_pilot.py
 !/scripts/orchestration_pilot_language.py
 !/scripts/orchestration_pilot_profiles.py
+!/scripts/orchestration_pilot_model.py
+!/scripts/train_orchestration_pilot.py
